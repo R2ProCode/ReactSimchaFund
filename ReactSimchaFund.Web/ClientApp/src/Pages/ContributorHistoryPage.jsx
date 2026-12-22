@@ -1,21 +1,27 @@
 import React from 'react';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
-import { History, WalletCards } from 'lucide-react';
+import { History, WalletCards, Pencil } from 'lucide-react';
 import IconButton from '../components/IconButton';
 import PageTitle from '../components/PageTitle';
 import { dateOnly, money } from '../utils/formatters';
+import LoadingSkeleton from '../components/LoadingSkeleton';
 
 const ContributorHistoryPage = () => {
     const { id } = useParams();
     const [contributor, setContributor] = React.useState(null);
+    const [error, setError] = React.useState('');
 
     React.useEffect(() => {
-        axios.get(`/api/contributors/${id}`).then(response => setContributor(response.data));
+        setContributor(null);
+        setError('');
+        axios.get(`/api/contributors/${id}`).then(response => setContributor(response.data))
+            .catch(() => setError('Could not load this contributor.'));
     }, [id]);
 
+    if (error) return <p className="form-error" role="alert">{error}</p>;
     if (!contributor) {
-        return <div className="surface loading">Loading...</div>;
+        return <div className="surface"><LoadingSkeleton /></div>;
     }
 
     return (
@@ -23,7 +29,10 @@ const ContributorHistoryPage = () => {
             <PageTitle
                 eyebrow="Account"
                 title={contributor.name}
-                actions={<IconButton to="/deposits/new" icon={WalletCards}>Deposit</IconButton>}
+                actions={<>
+                    <IconButton to={`/contributors/${id}/edit`} icon={Pencil}>Edit contributor</IconButton>
+                    <IconButton to="/deposits/new" icon={WalletCards}>Deposit</IconButton>
+                </>}
             >
                 <p>{contributor.phoneNumber}</p>
             </PageTitle>

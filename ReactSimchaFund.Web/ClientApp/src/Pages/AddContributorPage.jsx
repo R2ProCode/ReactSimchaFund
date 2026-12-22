@@ -15,11 +15,11 @@ const AddContributorPage = () => {
         save(() => axios.post('/api/contributors', {
             ...form,
             openingDeposit: Number(form.openingDeposit || 0)
-        }), '/', 'Contributor added successfully.', 'Could not add contributor.');
+        }), '/contributors', 'Contributor added successfully.', 'Could not add contributor.');
     };
 
     return (
-        <FormPage eyebrow="New contributor" title="Add a person" backTo="/">
+        <FormPage eyebrow="New contributor" title="Add a person" backTo="/contributors">
             <form onSubmit={addContributor} className="form-card">
                 <Field label="Name">
                     <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />

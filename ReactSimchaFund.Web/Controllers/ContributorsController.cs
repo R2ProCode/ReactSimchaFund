@@ -62,6 +62,26 @@ public class ContributorsController : ControllerBase
         return Ok();
     }
 
+    [HttpPut("{id:int}")]
+    public IActionResult Put(int id, UpdateContributorRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 100)
+        {
+            return BadRequest("Name is required and must be at most 100 characters.");
+        }
+        if (request.PhoneNumber?.Trim().Length > 30 || request.Notes?.Trim().Length > 500)
+        {
+            return BadRequest("Phone must be at most 30 characters and notes at most 500.");
+        }
+
+        var repository = new ContributorsRepository(GetConnectionString());
+        if (!repository.UpdateContributor(id, request.Name.Trim(), request.PhoneNumber?.Trim(), request.Notes?.Trim()))
+        {
+            return NotFound("Contributor not found.");
+        }
+        return Ok();
+    }
+
     private string GetConnectionString()
     {
         return _configuration.GetConnectionString("ConStr");
@@ -80,4 +100,11 @@ public class AddDepositRequest
 {
     public decimal Amount { get; set; }
     public string Description { get; set; }
+}
+
+public class UpdateContributorRequest
+{
+    public string Name { get; set; }
+    public string PhoneNumber { get; set; }
+    public string Notes { get; set; }
 }

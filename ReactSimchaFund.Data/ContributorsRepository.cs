@@ -108,6 +108,22 @@ public class ContributorsRepository
         }
     }
 
+    public bool UpdateContributor(int id, string name, string phoneNumber, string notes)
+    {
+        using var context = new SimchaFundDataContext(_connectionString);
+        var contributor = context.Contributors.FirstOrDefault(c => c.Id == id);
+        if (contributor == null)
+        {
+            return false;
+        }
+
+        contributor.Name = name;
+        contributor.PhoneNumber = phoneNumber;
+        contributor.Notes = notes;
+        context.SaveChanges();
+        return true;
+    }
+
     public void AddDeposit(int contributorId, decimal amount, string description)
     {
         using var context = new SimchaFundDataContext(_connectionString);

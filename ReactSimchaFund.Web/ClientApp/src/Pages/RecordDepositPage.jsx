@@ -20,11 +20,11 @@ const RecordDepositPage = () => {
         save(() => axios.post(`/api/contributors/${deposit.contributorId}/deposits`, {
             amount: Number(deposit.amount || 0),
             description: deposit.description
-        }), '/', 'Deposit recorded successfully.', 'Could not record deposit.');
+        }), '/contributors', 'Deposit recorded successfully.', 'Could not record deposit.');
     };
 
     return (
-        <FormPage eyebrow="Add money" title="Record a deposit" backTo="/">
+        <FormPage eyebrow="Add money" title="Record a deposit" backTo="/contributors">
             <form onSubmit={addDeposit} className="form-card">
                 <Field label="Contributor">
                     <select value={deposit.contributorId} onChange={e => setDeposit({ ...deposit, contributorId: e.target.value })} required>

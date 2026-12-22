@@ -55,7 +55,10 @@ with `Ollama__BaseUrl` if needed.
 In the simulator, select a contributor and send a message such as
 `Please deposit $50 into my account` or
 `Please put me in for the Goldberg Kiddush for $10` (using an existing simcha's full name).
-Recognized messages record the transaction immediately. The parser requires one numeric
+Recognized messages show a preview. Confirm to record the transaction or cancel to discard it.
+Previews expire after ten minutes and can be used once. They are stored in server memory,
+so restarting the server discards them and multiple server instances need shared storage.
+The parser requires one numeric
 amount and a unique, explicitly named simcha for contributions. Existing contributions
 must be changed in the contribution editor.
 

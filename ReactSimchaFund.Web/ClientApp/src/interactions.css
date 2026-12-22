@@ -1,0 +1,76 @@
+/* Shared feedback for interactive controls and dashboard surfaces. */
+button, .button, .nav-tabs a, .edit-person-link, .back-link {
+    transition: background-color 180ms ease, color 180ms ease,
+        box-shadow 180ms ease, transform 180ms ease;
+}
+
+.metric-strip article, .simcha-card, .person-row, .contribution-row,
+.timeline-item, .sender-card, .form-card {
+    transition: background-color 200ms ease, border-color 200ms ease,
+        box-shadow 200ms ease, transform 200ms ease;
+}
+.metric-icon, .brand-mark, .edit-person-link svg, .hero-actions svg,
+.nav-tabs svg, .sample-button svg, .chat-composer button svg {
+    transition: transform 200ms ease;
+}
+input, select, textarea {
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.person-row:focus-visible, .edit-person-link:focus-visible, .back-link:focus-visible,
+.nav-tabs a:focus-visible, .button:focus-visible, button:focus-visible {
+    outline: 3px solid #b47c31;
+    outline-offset: 3px;
+}
+.person-row:focus-visible, .contribution-row:focus-within {
+    background: #edf4e9;
+    border-color: #9cbca5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .nav-tabs a:not(.active):hover {
+        background: #e2eddf;
+        color: var(--deep);
+    }
+    .nav-tabs a:hover svg { transform: translateY(-2px); }
+    .button:hover, button:not(:disabled):hover {
+        box-shadow: 0 5px 14px #1b49352b;
+        transform: translateY(-2px);
+    }
+    .button:active, button:not(:disabled):active { transform: translateY(0); }
+    .hero-actions .button:hover svg, .sample-button:hover svg,
+    .chat-composer button:hover svg { transform: scale(1.12); }
+    .metric-strip article:hover, .simcha-card:hover {
+        transform: translateY(-3px);
+        border-color: #b6cfb8;
+        box-shadow: 0 12px 25px #2345351c;
+    }
+    .metric-strip article:hover .metric-icon { transform: rotate(-7deg) scale(1.08); }
+    .person-row:hover, .contribution-row:hover {
+        background: #e8f2e5;
+        border-color: #c9ddc6;
+    }
+    .edit-person-link:hover { background: #cfe3cc; transform: scale(1.06); }
+    .edit-person-link:hover svg { transform: rotate(-10deg); }
+    .timeline-item:hover { background: #f3f7ee; border-radius: 10px; }
+    .back-link:hover { color: #398064; transform: translateX(-3px); }
+    input:hover, select:hover, textarea:hover {
+        border-color: #91b19a;
+        background: #fffef9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .metric-strip article:hover, .simcha-card:hover, .button:hover,
+    button:not(:disabled):hover, .edit-person-link:hover, .back-link:hover,
+    .nav-tabs a:hover svg, .metric-strip article:hover .metric-icon,
+    .hero-actions .button:hover svg, .sample-button:hover svg,
+    .chat-composer button:hover svg, .edit-person-link:hover svg {
+        transform: none;
+    }
+}

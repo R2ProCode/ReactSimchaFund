@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using ReactSimchaFund.Data;
+using ReactSimchaFund.Web.Services;
 
 namespace ReactSimchaFund.Web.Controllers;
 
@@ -13,11 +14,13 @@ public class AiMessagesController : ControllerBase
 {
     private readonly IHttpClientFactory _clients;
     private readonly IConfiguration _configuration;
+    private readonly PendingAiActions _pending;
 
-    public AiMessagesController(IHttpClientFactory clients, IConfiguration configuration)
+    public AiMessagesController(IHttpClientFactory clients, IConfiguration configuration, PendingAiActions pending)
     {
         _clients = clients;
         _configuration = configuration;
+        _pending = pending;
     }
 
     [HttpPost("parse")]
@@ -143,8 +146,9 @@ public class AiMessagesController : ControllerBase
 
         if (parsed.Intent == "deposit")
         {
-            contributors.AddDeposit(contributor.Id, amount, "WhatsApp deposit");
-            return Ok(new AiMessageResponse { Message = $"Recorded a deposit of ${amount:0.00} for {contributor.Name}." });
+            var token = _pending.Create(contributor.Id, contributor.Name, "deposit", amount, null, "not_applicable");
+            return Ok(new AiMessagePreviewResponse { Message = "Review this deposit before recording it.", Token = token,
+                Intent = "deposit", Amount = amount, ContributorName = contributor.Name, SimchaName = "not_applicable" });
         }
 
         var matches = events.Where(s => string.Equals(s.Name, parsed.SimchaName, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -154,11 +158,44 @@ public class AiMessagesController : ControllerBase
             return UnprocessableEntity(new AiMessageResponse { Message = "No action recorded. Please use the full, unique simcha name." });
         }
 
-        var error = simchas.AddMessageContribution(matches[0].Id, contributor.Id, amount);
-        return Ok(new AiMessageResponse
+        var contributionToken = _pending.Create(contributor.Id, contributor.Name, "contribution", amount,
+            matches[0].Id, matches[0].Name);
+        return Ok(new AiMessagePreviewResponse
         {
-            Message = error ?? $"Recorded ${amount:0.00} for {contributor.Name} toward {matches[0].Name}."
+            Message = "Review this contribution before recording it.", Token = contributionToken,
+            Intent = "contribution", Amount = amount, ContributorName = contributor.Name, SimchaName = matches[0].Name
         });
+    }
+
+    [HttpPost("confirm/{token:guid}")]
+    public IActionResult Confirm(Guid token)
+    {
+        if (!_pending.TryTake(token, out var action))
+        {
+            return Conflict(new AiMessageResponse { Message = "This preview has expired or was already used. Check account history before trying again." });
+        }
+        var connectionString = _configuration.GetConnectionString("ConStr");
+        var contributors = new ContributorsRepository(connectionString);
+        if (contributors.GetContributorDetails(action.ContributorId) == null)
+        {
+            return NotFound(new AiMessageResponse { Message = "Contributor not found." });
+        }
+        if (action.Intent == "deposit")
+        {
+            contributors.AddDeposit(action.ContributorId, action.Amount, "WhatsApp deposit");
+            return Ok(new AiMessageResponse { Message = $"Recorded a deposit of ${action.Amount:0.00} for {action.ContributorName}." });
+        }
+        var error = new SimchasRepository(connectionString)
+            .AddMessageContribution(action.SimchaId.Value, action.ContributorId, action.Amount);
+        if (error != null) return UnprocessableEntity(new AiMessageResponse { Message = error });
+        return Ok(new AiMessageResponse { Message = $"Recorded ${action.Amount:0.00} for {action.ContributorName} toward {action.SimchaName}." });
+    }
+
+    [HttpPost("cancel/{token:guid}")]
+    public IActionResult Cancel(Guid token)
+    {
+        _pending.TryTake(token, out _);
+        return Ok();
     }
 }
 
@@ -172,6 +209,15 @@ public class AiMessageRequest
 public class AiMessageResponse
 {
     public string Message { get; set; }
+}
+
+public class AiMessagePreviewResponse : AiMessageResponse
+{
+    public Guid Token { get; set; }
+    public string Intent { get; set; }
+    public decimal Amount { get; set; }
+    public string ContributorName { get; set; }
+    public string SimchaName { get; set; }
 }
 
 internal class ParsedAiMessage

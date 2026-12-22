@@ -13,6 +13,7 @@ public class Program
         }
 
         builder.Services.AddControllersWithViews();
+        builder.Services.AddSingleton<Services.PendingAiActions>();
         builder.Services.AddHttpClient("Ollama", client =>
         {
             client.BaseAddress = new Uri(builder.Configuration["Ollama:BaseUrl"] ?? "https://api.lit-ai-demo.com/");

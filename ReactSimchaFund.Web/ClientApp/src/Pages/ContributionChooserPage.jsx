@@ -6,6 +6,7 @@ import PageTitle from '../components/PageTitle';
 import { dateOnly, money } from '../utils/formatters';
 import initials from '../utils/initials';
 import { useSaveAction } from '../utils/useSaveAction';
+import LoadingSkeleton from '../components/LoadingSkeleton';
 
 const ContributionChooserPage = () => {
     const { id } = useParams();
@@ -42,7 +43,7 @@ const ContributionChooserPage = () => {
 
     if (loadError) return <p className="form-error" role="alert">{loadError}</p>;
     if (!setup) {
-        return <div className="surface loading">Loading...</div>;
+        return <div className="surface"><LoadingSkeleton /></div>;
     }
 
     const selectedTotal = setup.contributors
